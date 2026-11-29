@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yuba Studio</title>
+<style>
+:root{--bg:#f6f4ff;--card:#fff;--tx:#1b1630;--mu:#6b6486;--ac:#7c3aed;--ac2:#ec4899;--bd:#e3dcf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#120e22;--card:#1c1633;--tx:#f1ecff;--mu:#a399c7;--bd:#31275a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+.logo{font-size:28px;font-weight:800;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);margin:2px 0 0}
+.badge{display:inline-block;margin-top:6px;font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mu)}
+nav{display:flex;gap:8px;max-width:900px;margin:12px auto 0;padding:0 16px}
+nav button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+main{max-width:900px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text],input:not([type]),textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:12px}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:10px 16px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
+.btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);font-size:13px;cursor:pointer}
+iframe{width:100%;height:420px;border:1px solid var(--bd);border-radius:12px;background:#fff;margin-top:12px}
+.st{color:var(--mu);font-size:14px;min-height:20px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.g{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;cursor:pointer}
+.g h3{margin:0 0 4px;font-size:17px}.g p{margin:0;color:var(--mu);font-size:14px}
+.hide{display:none!important}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:14px;text-align:center;color:var(--mu);margin-top:12px}
+.drop.over{border-color:var(--ac);color:var(--ac)}
+.modal{position:fixed;inset:0;background:rgba(10,6,25,.85);z-index:20;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.modal iframe{flex:1;height:auto;margin:8px 0 0}
+.modal .top{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Yuba Studio</div>
+  <p class="sub">Опиши ідею — ШІ зробить гру. Або відкрий готовий файл гри й грай.</p>
+  <span class="badge" id="badge">Перевіряю сервер…</span>
+</header>
+<nav><button id="t1" class="on">🎮 Студія</button><button id="t2">🌍 Ігри всіх</button></nav>
+<main>
+<section id="studio">
+  <div class="card">
+    <label for="title">Назва гри</label>
+    <input id="title" maxlength="60" placeholder="Напр.: Космічний стрибун">
+    <label for="idea">Твоя ідея</label>
+    <textarea id="idea" placeholder="Опиши гру: герой, ціль, правила, стиль…"></textarea>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <button class="btn" id="make">✨ Створити гру з ШІ</button>
+      <button class="btn sec" id="openf">📂 Відкрити файл гри</button>
+    </div>
+    <input type="file" id="file" accept=".html,.htm,text/html" class="hide">
+    <div class="drop" id="drop">…або перетягни сюди .html файл гри</div>
+    <div class="st" id="st"></div>
+  </div>
+  <div class="card hide" id="prev">
+    <b id="pt">Попередній перегляд</b>
+    <iframe id="fr" sandbox="allow-scripts" title="Гра"></iframe>
+    <label for="fix" style="margin-top:12px">Що змінити? (потрібен сервер із ШІ)</label>
+    <input id="fix" placeholder="Напр.: зроби швидшою, додай рахунок, інші кольори">
+    <div class="row">
+      <button class="btn sec" id="improve">🔧 Покращити</button>
+      <button class="btn" id="pub">🚀 Опублікувати</button>
+      <button class="btn sec" id="dl">⬇ Зберегти .html</button>
+      <button class="btn sec" id="cp">📋 Копіювати код</button>
+    </div>
+    <div class="st" id="st2"></div>
+  </div>
+</section>
+<section id="gallery" class="hide">
+  <div class="st" id="gst">Завантаження…</div>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+<div class="modal hide" id="modal"><div class="top"><span id="mt"></span><button class="btn sec" id="mc">✕ Закрити</button></div><iframe id="mf" sandbox="allow-scripts" title="Гра"></iframe></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let cur="",serverOn=false,uid=null;
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand()}catch(e){}}
+try{
+  uid=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?("tg"+tg.initDataUnsafe.user.id):null;
+  if(!uid){uid=localStorage.getItem("yuba_uid");if(!uid){uid="u"+Math.random().toString(36).slice(2,10);localStorage.setItem("yuba_uid",uid)}}
+}catch(e){uid=uid||"anon"}
+
+const ideas=["Змійка в космосі","Ловимо зірки","Гонки по лабіринту","Платформер зі стрибками","Клікер з котиками"];
+ideas.forEach(t=>{const c=document.createElement("span");c.className="chip";c.textContent=t;c.onclick=()=>{$("idea").value=t;if(!$("title").value)$("title").value=t};$("chips").appendChild(c)});
+function tab(n){$("studio").classList.toggle("hide",n!==1);$("gallery").classList.toggle("hide",n!==2);$("t1").classList.toggle("on",n===1);$("t2").classList.toggle("on",n===2);if(n===2)loadGallery()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+
+/* ---------- API ---------- */
+async function api(path,opts,ms){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||15000);
+  try{
+    const r=await fetch(path,Object.assign({signal:ac.signal},opts||{}));
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+    return j;
+  }finally{clearTimeout(to)}
+}
+const post=(p,b,ms)=>api(p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)},ms);
+
+async function checkServer(){
+  try{
+    if(location.protocol==="file:")throw 0;
+    const h=await api("/api/health",null,5000);
+    serverOn=true;
+    $("badge").textContent=h.ai?"🟢 Сервер + ШІ":"🟡 Сервер без ШІ (немає ключа)";
+  }catch(e){
+    serverOn=false;
+    $("badge").textContent="🟠 Офлайн: відкривай файли, ігри зберігаються на пристрої";
+  }
+}
+
+/* ---------- Локальне сховище (запасний режим) ---------- */
+const LS="yuba_games";
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}};
+const lsSet=a=>{try{localStorage.setItem(LS,JSON.stringify(a));return true}catch(e){return false}};
+
+/* ---------- Показ гри ---------- */
+function show(h,title){cur=h;$("fr").srcdoc=h;$("pt").textContent=title?("Гра: "+title):"Попередній перегляд";$("prev").classList.remove("hide")}
+
+/* ---------- Файли ---------- */
+function readFile(f){
+  if(!f)return;
+  if(f.size>400000){$("st").textContent="Файл завеликий (макс. 400 КБ).";return}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const t=String(rd.result||"");
+    if(!/<html|<!doctype|<script|<canvas/i.test(t)){$("st").textContent="Це не схоже на HTML-гру.";return}
+    const name=f.name.replace(/\.(html?|HTML?)$/,"");
+    if(!$("title").value)$("title").value=name.slice(0,60);
+    show(t,name);$("st").textContent="Файл відкрито. Грай нижче 👇";
+    $("prev").scrollIntoView({behavior:"smooth"});
+  };
+  rd.onerror=()=>{$("st").textContent="Не вдалося прочитати файл."};
+  rd.readAsText(f);
+}
+$("openf").onclick=()=>$("file").click();
+$("file").onchange=e=>{readFile(e.target.files[0]);e.target.value=""};
+const dz=$("drop");
+["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over")}));
+document.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)readFile(f)});
+
+$("dl").onclick=()=>{
+  if(!cur)return;
+  try{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([cur],{type:"text/html"}));
+    a.download=(($("title").value.trim()||"game").replace(/[^\p{L}\p{N}_-]+/gu,"_"))+".html";
+    document.body.appendChild(a);a.click();a.remove();
+    $("st2").textContent="Файл збережено (якщо Telegram блокує — скористайся «Копіювати код»).";
+  }catch(e){$("st2").textContent="Завантаження не спрацювало. Спробуй «Копіювати код»."}
+};
+$("cp").onclick=async()=>{
+  if(!cur)return;
+  try{await navigator.clipboard.writeText(cur);$("st2").textContent="Код скопійовано. Встав у файл game.html."}
+  catch(e){const ta=document.createElement("textarea");ta.value=cur;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");$("st2").textContent="Код скопійовано."}catch(_){$("st2").textContent="Не вдалося скопіювати."}ta.remove()}
+};
+
+/* ---------- ШІ через сервер ---------- */
+async function ai(prompt,st){
+  if(!serverOn){st.textContent="ШІ потребує сервера. Відкрий сторінку з твого сервера або просто відкрий готовий файл гри.";return null}
+  let iv,t0=Date.now();
+  iv=setInterval(()=>{st.textContent="ШІ пише гру… "+Math.round((Date.now()-t0)/1000)+" с"},1000);
+  try{const r=await post("/api/generate",{prompt},180000);return r.html}
+  catch(e){st.textContent=e.name==="AbortError"?"Час вийшов. Спробуй простішу ідею.":"Помилка: "+e.message;return null}
+  finally{clearInterval(iv)}
+}
+$("make").onclick=async()=>{
+  const idea=$("idea").value.trim();if(!idea){$("st").textContent="Спершу опиши ідею або відкрий файл.";return}
+  $("make").disabled=true;$("st").textContent="ШІ думає…";
+  const h=await ai("Ідея гри (назва: "+($("title").value||"без назви")+"): "+idea,$("st"));
+  $("make").disabled=false;
+  if(h){show(h,$("title").value);$("st").textContent="Готово! Пограй нижче 👇";$("prev").scrollIntoView({behavior:"smooth"})}
+};
+$("improve").onclick=async()=>{
+  const f=$("fix").value.trim();if(!f||!cur)return;
+  $("improve").disabled=true;
+  const h=await ai("Ось поточна гра:\n"+cur+"\n\nВнеси зміни: "+f+"\nПоверни повний оновлений HTML-файл.",$("st2"));
+  $("improve").disabled=false;
+  if(h){show(h,$("title").value);$("fix").value="";$("st2").textContent="Оновлено!"}
+};
+
+/* ---------- Публікація ---------- */
+$("pub").onclick=async()=>{
+  if(!cur)return;
+  const rec={title:($("title").value.trim()||"Моя гра").slice(0,60),idea:$("idea").value.trim().slice(0,300),html:cur,author:uid};
+  $("pub").disabled=true;
+  try{
+    if(serverOn){await post("/api/games",rec);$("st2").textContent="🎉 Опубліковано на сервері! Дивись у «Ігри всіх»."}
+    else{
+      const a=lsGet();a.unshift(Object.assign({id:"l"+Date.now(),created:Date.now()},rec));
+      $("st2").textContent=lsSet(a.slice(0,30))?"Збережено на цьому пристрої (сервер недоступний).":"Не вистачило місця на пристрої."
+    }
+  }catch(e){$("st2").textContent="Не вдалося опублікувати: "+e.message}
+  $("pub").disabled=false;
+};
+
+/* ---------- Галерея ---------- */
+function play(title,html){$("mt").textContent=title;$("mf").srcdoc=html;$("modal").classList.remove("hide")}
+$("mc").onclick=()=>{$("modal").classList.add("hide");$("mf").srcdoc=""};
+async function loadGallery(){
+  const grid=$("grid");grid.textContent="";$("gst").textContent="Завантаження…";
+  let list=[];
+  try{
+    if(serverOn)list=(await api("/api/games")).games;
+    else{list=lsGet();$("gst").textContent=""}
+  }catch(e){$("gst").textContent="Не вдалося завантажити: "+e.message;return}
+  $("gst").textContent=list.length?(serverOn?"":"Офлайн: тут тільки ігри з цього пристрою."):"Ігор поки немає. Створи першу!";
+  list.forEach(g=>{
+    const el=document.createElement("div");el.className="g";
+    const h=document.createElement("h3");h.textContent="🎮 "+g.title;
+    const p=document.createElement("p");p.textContent=g.idea||"Натисни, щоб грати";
+    el.append(h,p);
+    el.onclick=async()=>{
+      try{
+        const html=g.html||(await api("/api/games/"+encodeURIComponent(g.id))).game.html;
+        play(g.title,html);
+      }catch(e){$("gst").textContent="Не вдалося відкрити гру: "+e.message}
+    };
+    grid.appendChild(el);
+  });
+}
+
+checkServer().then(()=>{if(!$("gallery").classList.contains("hide"))loadGallery()});
+</script>
+</body>
+</html>
